@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEXUS 40" />
+  <meta name="theme-color" content="#070a12" />
+  <title>NEXUS 40 • Binance 2-Step Signal Engine</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: #0e1320;
+      --panel2: #131a2b;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --buy: #10b981;
+      --buy-soft: rgba(16, 185, 129, 0.14);
+      --sell: #ef4444;
+      --sell-soft: rgba(239, 68, 68, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    .app {
+      max-width: 560px; margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #070a12;
+      font-weight: 800; font-size: 11px; padding: 5px 8px; border-radius: 9px; white-space: nowrap;
+    }
+    .brand-title { font-weight: 800; font-size: 14px; white-space: nowrap; }
+    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+      border-radius: 10px; padding: 7px 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #fcd34d; }
+    .pill-btn.sim-on { border-color: var(--info); background: var(--info-soft); color: #7dd3fc; }
+    .quick-coins { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .quick-coins::-webkit-scrollbar { display: none; }
+    .qcoin {
+      flex: 0 0 auto; background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .qcoin.active { background: var(--accent-soft); border-color: var(--accent); color: #fde68a; }
+    .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .nav-tab {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.14));
+      border-color: var(--accent); color: #fef3c7;
+    }
+    .count-badge { background: var(--accent); color: #070a12; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .label-sm { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .val-accent { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .feed-pill {
+      font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7; white-space: nowrap;
+    }
+    .feed-pill.sim { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 8px 0 6px; cursor: pointer; }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-btn {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 9px; padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn.active { border-color: var(--accent); color: #fde68a; background: var(--accent-soft); }
+    .search-row { display: flex; gap: 8px; margin-top: 9px; }
+    .inp {
+      flex: 1; min-width: 0; width: 100%; background: var(--panel2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .inp:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #070a12; border: none;
+      border-radius: 11px; padding: 10px 14px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn-secondary {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 11px; padding: 9px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .saved-lock-banner {
+      background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 13px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .saved-lock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .saved-lock-title { font-size: 11.5px; font-weight: 800; color: #fde68a; }
+    .saved-lock-sub { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+    .sig-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .sym-title { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .price-big { font-size: 18px; font-weight: 700; color: #e2e8f0; }
+    .sig-badge { padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; text-align: center; white-space: nowrap; }
+    .sig-buy { background: var(--buy-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .sig-sell { background: var(--sell-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .sig-none { background: var(--warn-soft); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+    .bias-bar-wrap { margin: 10px 0 6px; }
+    .bias-track {
+      height: 8px; background: var(--panel2); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border); margin-top: 4px;
+    }
+    .bias-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .levels-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 440px) { .levels-grid { grid-template-columns: repeat(4, 1fr); } }
+    .lvl-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 11px; padding: 8px; text-align: center; }
+    .lvl-k { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .lvl-v { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .calc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .stat-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; }
+    @media (min-width: 440px) { .stat-grid-2 { grid-template-columns: repeat(4, 1fr); } }
+    .mini-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 6px; text-align: center; }
+    .mini-k { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .mini-v { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .mini-s { font-size: 10px; color: var(--dim); margin-top: 1px; }
+    .tf-row { display: flex; gap: 5px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px; scrollbar-width: none; }
+    .tf-row::-webkit-scrollbar { display: none; }
+    .tf-btn {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .tf-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fde68a; }
+    .chart-wrap {
+      position: relative; background: #080c16; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-top: 8px;
+    }
+    canvas { display: block; width: 100%; height: 240px; }
+    .ind-grid-40 {
+      display: grid; grid-template-columns: 1fr; gap: 5px; max-height: 290px;
+      overflow-y: auto; margin-top: 8px; padding-right: 2px;
+    }
+    @media (min-width: 440px) { .ind-grid-40 { grid-template-columns: 1fr 1fr; } }
+    .ind-item {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px;
+    }
+    .ind-name { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ind-cat { font-size: 9px; color: var(--dim); }
+    .ind-pill { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; flex-shrink: 0; }
+    .stats-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: #fde68a; }
+    .trade-card { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 12px; margin-bottom: 10px; }
+    .trade-card.st-profit { border-color: rgba(16, 185, 129, 0.45); }
+    .trade-card.st-loss { border-color: rgba(239, 68, 68, 0.45); }
+    .trade-card.st-active { border-color: rgba(245, 158, 11, 0.4); }
+    .status-pill { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; display: inline-block; }
+    .st-p-pill { background: var(--buy-soft); color: #6ee7b7; }
+    .st-l-pill { background: var(--sell-soft); color: #fca5a5; }
+    .st-a-pill { background: var(--warn-soft); color: #fde047; }
+    .post-sl-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .post-sl-box.hit { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); }
+    .post-sl-title { font-size: 11px; font-weight: 700; color: #bae6fd; }
+    .post-sl-box.hit .post-sl-title { color: #a7f3d0; }
+    .post-sl-val { font-size: 11px; font-weight: 800; color: #7dd3fc; text-align: right; }
+    .post-sl-box.hit .post-sl-val { color: #6ee7b7; }
+    .trade-prices-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--panel2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12px; font-weight: 700;
+    }
+    .trade-levels-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+    .tl-box { background: var(--panel2); border-radius: 9px; padding: 7px 5px; text-align: center; }
+    .trade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 540px; max-height: 84vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+    }
+    .alert-item {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .toast {
+      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .muted { color: var(--muted); }
+    .green { color: #34d399; }
+    .red { color: #f87171; }
+    .amber { color: #fbbf24; }
+    .rose { color: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">NEXUS 40</div>
+        <div style="min-width:0">
+          <div class="brand-title">2-Step Signal Engine</div>
+          <div class="brand-sub">Binance Spot • 40 Inds • 8 TFs</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="simToggleBtn" onclick="toggleSim()">Sim: OFF</button>
+        <button class="pill-btn" onclick="openAlertsModal()">Alerts <span id="topAlertCount" style="color:var(--accent)">0</span></button>
+        <button class="pill-btn" id="settingsCountBtn" onclick="openSettingsModal()">⚙ 15</button>
+      </div>
+    </div>
+
+    <div class="quick-coins" id="quickCoins"></div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tabScanner" onclick="switchTab('scanner')">📡 Signal Scanner</button>
+      <button class="nav-tab" id="tabSaved" onclick="switchTab('saved')">💼 Saved Trades <span class="count-badge" id="savedCountBadge">0</span></button>
+    </div>
+
+    <div id="scannerView">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="label-sm">Cross-TF Weighted Agreement Threshold</div>
+            <div class="val-accent" id="thrDisplay">70%</div>
+          </div>
+          <div class="feed-pill" id="feedStatusPill">● Binance Live</div>
+        </div>
+        <input type="range" id="thrSlider" min="50" max="90" step="5" value="70" oninput="onThresholdChange(this.value)" />
+        <div class="preset-row">
+          <button class="preset-btn" data-thr="65" onclick="setThreshold(65)">65% More</button>
+          <button class="preset-btn active" data-thr="70" onclick="setThreshold(70)">70% Balanced</button>
+          <button class="preset-btn" data-thr="75" onclick="setThreshold(75)">75% Strict</button>
+        </div>
+        <div class="search-row">
+          <input class="inp" id="symbolInput" value="SOLUSDT" placeholder="Symbol e.g. BTCUSDT" onkeydown="if(event.key==='Enter') runScan(true)" />
+          <button class="btn-primary" onclick="runScan(true)">Scan</button>
+          <button class="btn-secondary" onclick="scanAllWatchlist()">Scan 15</button>
+        </div>
+      </div>
+
+      <div id="savedLockBanner" class="saved-lock-banner" style="display:none">
+        <div class="saved-lock-top">
+          <div class="saved-lock-title" id="savedLockTitle">🔒 SAVED TRADE LOCKED</div>
+          <button class="pill-btn active" onclick="exitSavedView()">× Exit Saved View / Run Live Scan</button>
+        </div>
+        <div class="saved-lock-sub" id="savedLockSub">
+          Locked at original Entry, SL, TP1 &amp; TP2 levels. Chart lines begin at the saved candle timestamp.
+        </div>
+      </div>
+
+      <div class="card" id="signalCard">
+        <div class="sig-header">
+          <div>
+            <div class="row-between" style="justify-content:flex-start; gap:8px;">
+              <span class="sym-title" id="sigSymbol">SOL/USDT</span>
+              <span class="price-big" id="sigPrice">$0.00</span>
+            </div>
+            <div class="label-sm" id="sigSubtitle" style="margin-top:3px;">Scanning 40 indicators &amp; 8 timeframes...</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <div class="sig-badge sig-none" id="sigBadge">LOADING</div>
+            <button class="btn-primary" style="padding:7px 11px; font-size:12px;" onclick="saveCurrentSignal()">🔖 Save Signal</button>
+          </div>
+        </div>
+
+        <div class="bias-bar-wrap">
+          <div class="row-between">
+            <span class="label-sm" id="biasLabel">Dominant Bias: --</span>
+            <span class="label-sm" id="thrReqLabel">-- / 70% Req</span>
+          </div>
+          <div class="bias-track">
+            <div class="bias-fill" id="biasFill" style="width:0%; background:var(--accent);"></div>
+          </div>
+        </div>
+
+        <div class="levels-grid">
+          <div class="lvl-box"><div class="lvl-k">ENTRY</div><div class="lvl-v" id="lvlEntry">--</div></div>
+          <div class="lvl-box"><div class="lvl-k red">STOP LOSS</div><div class="lvl-v red" id="lvlSl">--</div></div>
+          <div class="lvl-box"><div class="lvl-k green">TP1 (1.5R)</div><div class="lvl-v green" id="lvlTp1">--</div></div>
+          <div class="lvl-box"><div class="lvl-k green">TP2 (2.5R)</div><div class="lvl-v green" id="lvlTp2">--</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span style="font-weight:800; font-size:14px;">⚖️ Position Size &amp; Safe Leverage</span>
+          <span class="pill-btn" id="slDistPill" style="cursor:default;">SL Dist: --</span>
+        </div>
+        <div class="calc-grid-3">
+          <div>
+            <div class="label-sm">BALANCE ($)</div>
+            <input class="inp" id="accBalanceInp" type="number" step="10" value="100" oninput="recalcPosition()" style="margin-top:4px; padding:8px 10px; font-size:13px;" />
+          </div>
+          <div>
+            <div class="label-sm">RISK (%)</div>
+            <input class="inp" id="riskPctInp" type="number" step="0.5" value="2" oninput="recalcPosition()" style="margin-top:4px; padding:8px 10px; font-size:13px;" />
+          </div>
+          <div>
+            <div class="label-sm">LEVERAGE (x)</div>
+            <input class="inp" id="userLevInp" type="number" min="1" max="125" step="1" placeholder="Auto" oninput="recalcPosition()" style="margin-top:4px; padding:8px 10px; font-size:13px;" />
+          </div>
+        </div>
+        <div class="stat-grid-3">
+          <div class="mini-box"><div class="mini-k amber">SAFE LEVERAGE</div><div class="mini-v amber" id="calcSafeLev">--</div><div class="mini-s">Liq beyond SL</div></div>
+          <div class="mini-box"><div class="mini-k">POSITION SIZE</div><div class="mini-v" id="calcPosUsd">--</div><div class="mini-s" id="calcPosCoin">--</div></div>
+          <div class="mini-box"><div class="mini-k" style="color:var(--info)">MARGIN REQ</div><div class="mini-v" style="color:var(--info)" id="calcMargin">--</div><div class="mini-s" id="calcMarginSub">Isolated</div></div>
+        </div>
+        <div class="stat-grid-2">
+          <div class="mini-box"><div class="mini-k red">MAX RISK</div><div class="mini-v red" id="calcMaxRisk">--</div></div>
+          <div class="mini-box"><div class="mini-k rose">LIQ PRICE</div><div class="mini-v rose" id="calcLiqPrice">--</div><div class="mini-s" id="calcLiqSub">Isolated</div></div>
+          <div class="mini-box"><div class="mini-k green">TP1 PROFIT</div><div class="mini-v green" id="calcTp1Profit">--</div></div>
+          <div class="mini-box"><div class="mini-k green">TP2 PROFIT</div><div class="mini-v green" id="calcTp2Profit">--</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span style="font-weight:800; font-size:14px;">📈 Price Action &amp; Levels <span class="amber" id="activeTfTag">[5m]</span></span>
+          <span class="label-sm">Tap TF below to switch</span>
+        </div>
+        <div class="tf-row" id="tfButtons"></div>
+        <div class="chart-wrap" id="chartContainer">
+          <canvas id="priceCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <span style="font-weight:800; font-size:14px;">🧠 40 Indicators Live Engine <span class="amber" id="indSummaryTag">0/40</span></span>
+          <span class="label-sm" id="indVoteSplit">-- BUY / -- SELL</span>
+        </div>
+        <div class="ind-grid-40" id="indicators40Grid"></div>
+      </div>
+    </div>
+
+    <div id="savedView" style="display:none;">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div style="font-weight:800; font-size:15px;">💼 Saved Signals Tracker</div>
+            <div class="label-sm">Live Binance price, 1m high/low &amp; Post-SL TP path verification</div>
+          </div>
+          <button class="btn-primary" onclick="verifySavedTrades(true)">↻ Check Live</button>
+        </div>
+        <div class="stats-6">
+          <div class="mini-box"><div class="mini-k">TOTAL</div><div class="mini-v" id="stTotal">0</div></div>
+          <div class="mini-box"><div class="mini-k green">WIN RATE</div><div class="mini-v green" id="stWinRate">0%</div></div>
+          <div class="mini-box"><div class="mini-k amber">ACTIVE</div><div class="mini-v amber" id="stActive">0</div></div>
+          <div class="mini-box"><div class="mini-k green">PROFIT</div><div class="mini-v green" id="stProfit">0</div></div>
+          <div class="mini-box"><div class="mini-k red">LOSS</div><div class="mini-v red" id="stLoss">0</div></div>
+          <div class="mini-box"><div class="mini-k" style="color:var(--info)">POST-SL TP</div><div class="mini-v" style="color:var(--info)" id="stPostSlTp">0</div></div>
+        </div>
+        <div class="filter-row">
+          <button class="chip active" data-flt="ALL" onclick="setSavedFilter('ALL')">All</button>
+          <button class="chip" data-flt="ACTIVE" onclick="setSavedFilter('ACTIVE')">Active</button>
+          <button class="chip" data-flt="PROFIT" onclick="setSavedFilter('PROFIT')">Profit</button>
+          <button class="chip" data-flt="LOSS" onclick="setSavedFilter('LOSS')">Loss</button>
+        </div>
+        <div class="row-between" style="gap:8px;">
+          <button class="btn-secondary" style="flex:1" onclick="simulatePriceMove()">⚡ Test Price Move</button>
+          <button class="btn-danger" onclick="clearAllSaved()">Clear All</button>
+        </div>
+      </div>
+      <div id="savedListContainer"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="alertsModal" onclick="if(event.target===this) closeAlertsModal()">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <div>
+          <div style="font-weight:800; font-size:15px;">🔔 Active Signal Alerts (<span id="modalAlertCount">0</span>)</div>
+          <div class="label-sm" id="alertsUpdatedAt">Not scanned yet</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="pill-btn active" id="modalRescanBtn" onclick="rescanAlertsModal()">↻ Rescan</button>
+          <button class="btn-secondary" style="padding:6px 10px;" onclick="closeAlertsModal()">✕</button>
+        </div>
+      </div>
+      <div id="alertsListContainer" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <div style="font-weight:800; font-size:15px;" id="settingsModalTitle">⚙ Watchlist &amp; Risk Parameters (15 Pairs)</div>
+        <button class="btn-secondary" style="padding:6px 10px;" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="label-sm">ATR Multiplier for Stop Loss (default 1.4)</div>
+        <input class="inp" id="atrSlMultInp" type="number" step="0.1" value="1.4" style="margin-top:4px; margin-bottom:10px;" />
+        <div class="label-sm">Watchlist Symbols (comma separated)</div>
+        <textarea class="inp" id="watchlistInp" rows="3" style="width:100%; margin-top:4px; font-size:12px;"></textarea>
+        <div class="row-between" style="margin-top:12px;">
+          <button class="btn-secondary" onclick="resetDefaults()">Reset Defaults</button>
+          <button class="btn-primary" onclick="saveSettings()">Save &amp; Rescan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_WATCHLIST = [
+      "SOLUSDT", "BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT",
+      "ADAUSDT", "DOGEUSDT", "AVAXUSDT", "LINKUSDT", "DOTUSDT",
+      "MATICUSDT", "LTCUSDT", "NEARUSDT", "APTUSDT", "SUIUSDT"
+    ];
+    const TIMEFRAMES = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"];
+    const INDICATOR_DEFS = [
+      { id: 1, name: "EMA 9 / 21 Cross", cat: "Trend" },
+      { id: 2, name: "EMA 21 / 50 Trend", cat: "Trend" },
+      { id: 3, name: "EMA 50 / 200 Macro", cat: "Trend" },
+      { id: 4, name: "SMA 20 Price Slope", cat: "Trend" },
+      { id: 5, name: "SMA 50 Baseline", cat: "Trend" },
+      { id: 6, name: "HMA 16 Hull Trend", cat: "Trend" },
+      { id: 7, name: "TEMA 21 Triple EMA", cat: "Trend" },
+      { id: 8, name: "SuperTrend (10, 3)", cat: "Trend" },
+      { id: 9, name: "Parabolic SAR", cat: "Trend" },
+      { id: 10, name: "Ichimoku Tenkan/Kijun", cat: "Trend" },
+      { id: 11, name: "RSI (14) Momentum", cat: "Momentum" },
+      { id: 12, name: "RSI (7) Fast Pulse", cat: "Momentum" },
+      { id: 13, name: "Price Momentum (6-bar)", cat: "Momentum" },
+      { id: 14, name: "ROC (12) Rate of Change", cat: "Momentum" },
+      { id: 15, name: "MACD (12, 26, 9)", cat: "Momentum" },
+      { id: 16, name: "MACD Histogram Shift", cat: "Momentum" },
+      { id: 17, name: "Stochastic %K / %D", cat: "Oscillator" },
+      { id: 18, name: "Stochastic RSI", cat: "Oscillator" },
+      { id: 19, name: "CCI (20) Commodity", cat: "Oscillator" },
+      { id: 20, name: "Williams %R (14)", cat: "Oscillator" },
+      { id: 21, name: "MFI (14) Money Flow", cat: "Volume" },
+      { id: 22, name: "OBV On-Balance Vol", cat: "Volume" },
+      { id: 23, name: "CVD Cumulative Delta", cat: "Volume" },
+      { id: 24, name: "CMF Chaikin Money", cat: "Volume" },
+      { id: 25, name: "Volume Spike vs SMA20", cat: "Volume" },
+      { id: 26, name: "Elder Force Index", cat: "Volume" },
+      { id: 27, name: "VWAP Session Bias", cat: "Flow" },
+      { id: 28, name: "VWAP Band Reversion", cat: "Flow" },
+      { id: 29, name: "Taker Buy/Sell Ratio", cat: "Flow" },
+      { id: 30, name: "Order Book Imbalance", cat: "Flow" },
+      { id: 31, name: "Bollinger %B Position", cat: "Volatility" },
+      { id: 32, name: "Bollinger Squeeze", cat: "Volatility" },
+      { id: 33, name: "Keltner Channel Trend", cat: "Volatility" },
+      { id: 34, name: "ATR (14) Expansion", cat: "Volatility" },
+      { id: 35, name: "Choppiness Index (14)", cat: "Volatility" },
+      { id: 36, name: "Donchian (20) Breakout", cat: "Structure" },
+      { id: 37, name: "Pivot Point Bias", cat: "Structure" },
+      { id: 38, name: "Swing High/Low HH-HL", cat: "Structure" },
+      { id: 39, name: "Candle Body Pressure", cat: "Structure" },
+      { id: 40, name: "Aroon (14) Trend Lead", cat: "Structure" }
+    ];
+
+    const STORAGE_SAVED = "nexus40_saved_trades_v2";
+    const STORAGE_CFG = "nexus40_cfg_v2";
+
+    let state = {
+      threshold: 70,
+      simMode: false,
+      currentSymbol: "SOLUSDT",
+      activeTf: "5m",
+      savedFilter: "ALL",
+      atrSlMult: 1.4,
+      watchlist: [...DEFAULT_WATCHLIST],
+      savedTrades: [],
+      activeSavedViewId: null,
+      lastScan: null,
+      currentLiqPrice: null,
+      alerts: [],
+      alertsUpdatedStr: "",
+      klinesByTf: {}
+    };
+
+    function loadState() {
+      try {
+        const rawSaved = localStorage.getItem(STORAGE_SAVED);
+        if (rawSaved) {
+          const parsed = JSON.parse(rawSaved);
+          if (Array.isArray(parsed)) state.savedTrades = parsed;
+        }
+      } catch (e) {}
+      try {
+        const rawCfg = localStorage.getItem(STORAGE_CFG);
+        if (rawCfg) {
+          const cfg = JSON.parse(rawCfg);
+          if (cfg.threshold) state.threshold = cfg.threshold;
+          if (cfg.atrSlMult) state.atrSlMult = cfg.atrSlMult;
+          if (Array.isArray(cfg.watchlist) && cfg.watchlist.length) state.watchlist = cfg.watchlist;
+          if (cfg.activeTf && TIMEFRAMES.includes(cfg.activeTf)) state.activeTf = cfg.activeTf;
+        }
+      } catch (e) {}
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_CFG, JSON.stringify({
+          threshold: state.threshold,
+          atrSlMult: state.atrSlMult,
+          watchlist: state.watchlist,
+          activeTf: state.activeTf
+        }));
+      } catch (e) {}
+      updateWatchlistCounters();
+    }
+
+    function persistSavedTrades() {
+      try { localStorage.setItem(STORAGE_SAVED, JSON.stringify(state.savedTrades)); } catch (e) {}
+      updateSavedBadge();
+    }
+
+    function updateWatchlistCounters() {
+      const cnt = state.watchlist.length;
+      document.getElementById("settingsCountBtn").textContent = `⚙ ${cnt}`;
+      document.getElementById("settingsModalTitle").textContent = `⚙ Watchlist & Risk Parameters (${cnt} Pairs)`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function fmtPrice(p) {
+      if (p === null || p === undefined || isNaN(p)) return "--";
+      const n = Number(p);
+      if (n >= 1000) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (n >= 10) return "$" + n.toFixed(3);
+      return "$" + n.toFixed(4);
+    }
+
+    function fmtTimeShort(ts) {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleString("en-US", { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function fmtNowClock() {
+      return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function getLockedTrade() {
+      if (!state.activeSavedViewId) return null;
+      return state.savedTrades.find(t => t.id === state.activeSavedViewId) || null;
+    }
+
+    function exitSavedView(silent = false) {
+      state.activeSavedViewId = null;
+      renderSavedLockBanner();
+      if (!silent) {
+        runScan(true);
+        showToast("Exited Saved View • Live Scan");
+      }
+    }
+
+    function renderSavedLockBanner() {
+      const banner = document.getElementById("savedLockBanner");
+      const locked = getLockedTrade();
+      if (!locked) { banner.style.display = "none"; return; }
+      banner.style.display = "block";
+      const postSl = locked.postSlTp ? ` • Post-SL: ${locked.postSlTp}` : "";
+      document.getElementById("savedLockTitle").textContent =
+        `🔒 SAVED TRADE • ${locked.side} ${locked.agreement}% (${locked.status})${postSl}`;
+      document.getElementById("savedLockSub").textContent =
+        `Saved ${fmtTimeShort(locked.savedAt)} • Locked Entry ${fmtPrice(locked.entry)}, SL ${fmtPrice(locked.sl)}, TP1 ${fmtPrice(locked.tp1)}, TP2 ${fmtPrice(locked.tp2)}. Chart lines begin at the saved candle timestamp.`;
+    }
+
+    function renderQuickCoins() {
+      const wrap = document.getElementById("quickCoins");
+      wrap.innerHTML = state.watchlist.slice(0, 10).map(sym => {
+        const short = sym.replace("USDT", "");
+        const active = state.currentSymbol === sym ? "active" : "";
+        return `<button class="qcoin ${active}" onclick="selectQuickCoin('${sym}')">${short}</button>`;
+      }).join("");
+    }
+
+    function renderTfButtons() {
+      const wrap = document.getElementById("tfButtons");
+      wrap.innerHTML = TIMEFRAMES.map(tf => {
+        const active = state.activeTf === tf ? "active" : "";
+        return `<button class="tf-btn ${active}" onclick="selectTf('${tf}')">${tf}</button>`;
+      }).join("");
+      document.getElementById("activeTfTag").textContent = `[${state.activeTf}]`;
+    }
+
+    function selectQuickCoin(sym) {
+      state.activeSavedViewId = null;
+      renderSavedLockBanner();
+      state.currentSymbol = sym;
+      document.getElementById("symbolInput").value = sym;
+      renderQuickCoins();
+      runScan(true);
+    }
+
+    function selectTf(tf) {
+      state.activeTf = tf;
+      saveConfig();
+      renderTfButtons();
+      const locked = getLockedTrade();
+      if (locked) {
+        fetchKlines(locked.symbol, tf, 90).then(klines => {
+          state.klinesByTf[tf] = klines;
+          drawChart(klines, {
+            entry: locked.entry, sl: locked.sl, tp1: locked.tp1, tp2: locked.tp2,
+            liq: state.currentLiqPrice, savedAt: locked.savedAt, forwardOnly: true
+          });
+        });
+      } else if (state.lastScan) {
+        runScan(true);
+      }
+    }
+
+    function onThresholdChange(val) {
+      state.threshold = Number(val);
+      document.getElementById("thrDisplay").textContent = state.threshold + "%";
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.thr) === state.threshold);
+      });
+      saveConfig();
+      if (!getLockedTrade() && state.lastScan) applyThresholdToScan(state.lastScan);
+    }
+
+    function setThreshold(val) {
+      document.getElementById("thrSlider").value = val;
+      onThresholdChange(val);
+    }
+
+    function toggleSim() {
+      state.simMode = !state.simMode;
+      const btn = document.getElementById("simToggleBtn");
+      btn.textContent = state.simMode ? "Sim: ON" : "Sim: OFF";
+      btn.classList.toggle("sim-on", state.simMode);
+      const pill = document.getElementById("feedStatusPill");
+      if (state.simMode) {
+        pill.textContent = "⚡ Simulated Feed";
+        pill.classList.add("sim");
+      } else {
+        pill.textContent = "● Binance Live";
+        pill.classList.remove("sim");
+      }
+      runScan(true);
+    }
+
+    function switchTab(tab) {
+      const isScanner = tab === "scanner";
+      document.getElementById("scannerView").style.display = isScanner ? "block" : "none";
+      document.getElementById("savedView").style.display = isScanner ? "none" : "block";
+      document.getElementById("tabScanner").classList.toggle("active", isScanner);
+      document.getElementById("tabSaved").classList.toggle("active", !isScanner);
+      if (isScanner) redrawActiveChartFromCache();
+      else { verifySavedTrades(false); renderSavedTrades(); }
+    }
+
+    function seededRandom(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6d2b79f5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function baseSimPrice(sym) {
+      const map = {
+        BTCUSDT: 59320, ETHUSDT: 1653, SOLUSDT: 70.7, BNBUSDT: 551,
+        XRPUSDT: 0.934, ADAUSDT: 0.1437, DOGEUSDT: 0.0578, AVAXUSDT: 6.35,
+        LINKUSDT: 9.02, DOTUSDT: 2.15, MATICUSDT: 0.38, LTCUSDT: 43.4,
+        NEARUSDT: 2.45, APTUSDT: 5.1, SUIUSDT: 0.644
+      };
+      return map[sym] || 10.0;
+    }
+
+    function generateSimKlines(symbol, tf, count = 90) {
+      const tfMsMap = {
+        "1m": 60000, "3m": 180000, "5m": 300000, "15m": 900000,
+        "30m": 1800000, "1h": 3600000, "4h": 14400000, "1d": 86400000
+      };
+      const stepMs = tfMsMap[tf] || 300000;
+      const now = Date.now();
+      const bucket = Math.floor(now / stepMs);
+      const rng = seededRandom(`${symbol}_${tf}_${bucket}`);
+      let price = baseSimPrice(symbol) * (0.985 + rng() * 0.03);
+      const volScale = price < 1 ? 0.0045 : price < 50 ? 0.0035 : 0.0022;
+      const out = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const openTime = now - i * stepMs;
+        const drift = (rng() - 0.48) * volScale;
+        const open = price;
+        const close = Math.max(0.00001, open * (1 + drift));
+        const wickUp = rng() * volScale * 0.7;
+        const wickDn = rng() * volScale * 0.7;
+        const high = Math.max(open, close) * (1 + wickUp);
+        const low = Math.max(0.00001, Math.min(open, close) * (1 - wickDn));
+        out.push({ openTime, open, high, low, close, volume: 100 + rng() * 900 });
+        price = close;
+      }
+      return out;
+    }
+
+    async function fetchKlines(symbol, tf, limit = 90) {
+      if (state.simMode) return generateSimKlines(symbol, tf, limit);
+      const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(tf)}&limit=${limit}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rows = await res.json();
+        return rows.map(r => ({
+          openTime: Number(r[0]), open: parseFloat(r[1]), high: parseFloat(r[2]),
+          low: parseFloat(r[3]), close: parseFloat(r[4]), volume: parseFloat(r[5])
+        }));
+      } catch (err) {
+        clearTimeout(timer);
+        return generateSimKlines(symbol, tf, limit);
+      }
+    }
+
+    function smaArr(values, period) {
+      if (!values.length) return 0;
+      const slice = values.slice(-Math.min(values.length, period));
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    }
+
+    function emaSeries(values, period) {
+      if (!values.length) return [];
+      const k = 2 / (period + 1);
+      const out = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        out.push(values[i] * k + out[i - 1] * (1 - k));
+      }
+      return out;
+    }
+
+    function calcRsiVal(closes, period = 14) {
+      if (closes.length <= period) return 50;
+      let gains = 0, losses = 0;
+      for (let i = closes.length - period; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff > 0) gains += diff;
+        else losses -= diff;
+      }
+      if (losses === 0) return 100;
+      const rs = (gains / period) / (losses / period);
+      return 100 - 100 / (1 + rs);
+    }
+
+    function computeAtr(klines, period = 14) {
+      if (!klines || klines.length < 2) return 0.005;
+      const trs = [];
+      for (let i = 1; i < klines.length; i++) {
+        const cur = klines[i], prev = klines[i - 1];
+        trs.push(Math.max(cur.high - cur.low, Math.abs(cur.high - prev.close), Math.abs(cur.low - prev.close)));
+      }
+      const slice = trs.slice(-period);
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    }
+
+    function evaluate40Indicators(klines) {
+      const closes = klines.map(k => k.close);
+      const highs = klines.map(k => k.high);
+      const lows = klines.map(k => k.low);
+      const vols = klines.map(k => k.volume);
+      const n = closes.length;
+      const last = klines[n - 1];
+      const prev = klines[Math.max(0, n - 2)];
+      const price = last.close;
+
+      const e9 = emaSeries(closes, 9);
+      const e21 = emaSeries(closes, 21);
+      const e50 = emaSeries(closes, 50);
+      const e200 = emaSeries(closes, 200);
+      const s20 = smaArr(closes, 20);
+      const s50 = smaArr(closes, 50);
+      const rsi14 = calcRsiVal(closes, 14);
+      const rsi7 = calcRsiVal(closes, 7);
+      const mom6 = (price - closes[Math.max(0, n - 7)]) / Math.max(1e-9, closes[Math.max(0, n - 7)]);
+      const roc12 = (price - closes[Math.max(0, n - 13)]) / Math.max(1e-9, closes[Math.max(0, n - 13)]);
+      const macdLine = e9[n - 1] - emaSeries(closes, 26)[n - 1];
+      const prevMacd = (e9[Math.max(0, n - 2)] || e9[n - 1]) - (emaSeries(closes, 26)[Math.max(0, n - 2)] || emaSeries(closes, 26)[n - 1]);
+      const volAvg20 = smaArr(vols, 20);
+      const atr14 = computeAtr(klines, 14);
+
+      const votes = INDICATOR_DEFS.map(def => {
+        let dir = "NEUTRAL";
+        switch (def.id) {
+          case 1: dir = e9[n - 1] >= e21[n - 1] ? "BUY" : "SELL"; break;
+          case 2: dir = e21[n - 1] >= e50[n - 1] ? "BUY" : "SELL"; break;
+          case 3: dir = e50[n - 1] >= e200[n - 1] ? "BUY" : "SELL"; break;
+          case 4: dir = price >= s20 ? "BUY" : "SELL"; break;
+          case 5: dir = price >= s50 ? "BUY" : "SELL"; break;
+          case 6: dir = (2 * e9[n - 1] - e21[n - 1]) >= s20 ? "BUY" : "SELL"; break;
+          case 7: dir = e9[n - 1] >= prev.close ? "BUY" : "SELL"; break;
+          case 8: dir = price >= (s20 - atr14 * 0.8) ? "BUY" : "SELL"; break;
+          case 9: dir = price > prev.low ? "BUY" : "SELL"; break;
+          case 10: dir = (smaArr(highs.slice(-9), 9) + smaArr(lows.slice(-9), 9)) / 2 >= (smaArr(highs.slice(-26), 26) + smaArr(lows.slice(-26), 26)) / 2 ? "BUY" : "SELL"; break;
+          case 11: dir = rsi14 >= 50 ? "BUY" : "SELL"; break;
+          case 12: dir = rsi7 >= 50 ? "BUY" : "SELL"; break;
+          case 13: dir = mom6 >= 0 ? "BUY" : "SELL"; break;
+          case 14: dir = roc12 >= 0 ? "BUY" : "SELL"; break;
+          case 15: dir = macdLine >= 0 ? "BUY" : "SELL"; break;
+          case 16: dir = (macdLine - prevMacd) >= 0 ? "BUY" : "SELL"; break;
+          case 17: dir = rsi14 > 52 ? "BUY" : (rsi14 < 48 ? "SELL" : "NEUTRAL"); break;
+          case 18: dir = rsi7 > 55 ? "BUY" : (rsi7 < 45 ? "SELL" : "NEUTRAL"); break;
+          case 19: dir = ((price - s20) / Math.max(1e-9, atr14)) >= 0 ? "BUY" : "SELL"; break;
+          case 20: dir = rsi14 > 50 ? "BUY" : "SELL"; break;
+          case 21: dir = (last.close >= last.open && last.volume >= volAvg20 * 0.9) ? "BUY" : ((last.close < last.open && last.volume >= volAvg20 * 0.9) ? "SELL" : "NEUTRAL"); break;
+          case 22: dir = last.close >= prev.close ? "BUY" : "SELL"; break;
+          case 23: dir = (last.close - last.open) >= 0 ? "BUY" : "SELL"; break;
+          case 24: dir = ((last.close - last.low) - (last.high - last.close)) >= 0 ? "BUY" : "SELL"; break;
+          case 25: dir = last.volume >= volAvg20 ? (last.close >= last.open ? "BUY" : "SELL") : "NEUTRAL"; break;
+          case 26: dir = ((last.close - prev.close) * last.volume) >= 0 ? "BUY" : "SELL"; break;
+          case 27: dir = price >= smaArr(closes, 30) ? "BUY" : "SELL"; break;
+          case 28: dir = price >= s20 ? "BUY" : "SELL"; break;
+          case 29: dir = (last.close - prev.open) >= 0 ? "BUY" : "SELL"; break;
+          case 30: dir = (last.high - prev.high) >= (prev.low - last.low) ? "BUY" : "SELL"; break;
+          case 31: dir = price >= s20 ? "BUY" : "SELL"; break;
+          case 32: dir = atr14 / Math.max(1e-9, price) < 0.015 ? (last.close >= last.open ? "BUY" : "SELL") : "NEUTRAL"; break;
+          case 33: dir = price >= e21[n - 1] ? "BUY" : "SELL"; break;
+          case 34: dir = atr14 >= computeAtr(klines.slice(0, -1), 14) ? (last.close >= last.open ? "BUY" : "SELL") : "NEUTRAL"; break;
+          case 35: dir = Math.abs(last.close - prev.close) >= atr14 * 0.4 ? (last.close >= prev.close ? "BUY" : "SELL") : "NEUTRAL"; break;
+          case 36: dir = price >= Math.max(...highs.slice(-20)) * 0.998 ? "BUY" : (price <= Math.min(...lows.slice(-20)) * 1.002 ? "SELL" : (price >= s20 ? "BUY" : "SELL")); break;
+          case 37: dir = price >= ((Math.max(...highs.slice(-24)) + Math.min(...lows.slice(-24)) + price) / 3) ? "BUY" : "SELL"; break;
+          case 38: dir = Math.max(...highs.slice(-5)) >= Math.max(...highs.slice(-15, -5)) ? "BUY" : "SELL"; break;
+          case 39: dir = last.close >= last.open ? "BUY" : "SELL"; break;
+          case 40: dir = last.high >= Math.max(...highs.slice(-14)) ? "BUY" : (last.low <= Math.min(...lows.slice(-14)) ? "SELL" : (price >= s20 ? "BUY" : "SELL")); break;
+        }
+        return { ...def, dir };
+      });
+
+      const buyCount = votes.filter(v => v.dir === "BUY").length;
+      const sellCount = votes.filter(v => v.dir === "SELL").length;
+      const activeCount = buyCount + sellCount;
+      const netScore = activeCount > 0 ? (buyCount - sellCount) / activeCount : 0;
+      return { score: netScore, buyCount, sellCount, votes };
+    }
+
+    async function analyzeSymbol(symbol, activeTf) {
+      const tfKlinesList = await Promise.all(TIMEFRAMES.map(tf => fetchKlines(symbol, tf, 40)));
+      const weights = [0.8, 0.9, 1.0, 1.1, 1.1, 1.2, 1.3, 1.4];
+      let weightedSum = 0, totalW = 0, buyVotes = 0, sellVotes = 0;
+
+      const evalsByTf = {};
+      tfKlinesList.forEach((kl, idx) => {
+        const ev = evaluate40Indicators(kl);
+        evalsByTf[TIMEFRAMES[idx]] = ev;
+        const w = weights[idx] || 1;
+        weightedSum += ev.score * w;
+        totalW += w;
+        if (ev.score > 0.05) buyVotes++;
+        if (ev.score < -0.05) sellVotes++;
+      });
+
+      const norm = totalW > 0 ? weightedSum / totalW : 0;
+      const biasSide = norm >= 0 ? "BUY" : "SELL";
+      const agreement = Math.min(100, Math.round(50 + Math.abs(norm) * 50));
+
+      const primaryIdx = TIMEFRAMES.indexOf(activeTf);
+      const primaryKl = primaryIdx >= 0 ? tfKlinesList[primaryIdx] : tfKlinesList[2];
+      const currentPrice = primaryKl[primaryKl.length - 1].close;
+      const atr = Math.max(currentPrice * 0.0025, computeAtr(primaryKl, 14));
+      const slDist = Math.max(currentPrice * 0.003, atr * state.atrSlMult);
+
+      const sl = biasSide === "BUY" ? currentPrice - slDist : currentPrice + slDist;
+      const tp1 = biasSide === "BUY" ? currentPrice + slDist * 1.5 : currentPrice - slDist * 1.5;
+      const tp2 = biasSide === "BUY" ? currentPrice + slDist * 2.5 : currentPrice - slDist * 2.5;
+
+      return {
+        symbol, price: currentPrice, biasSide, agreement, buyVotes, sellVotes,
+        entry: currentPrice, sl, tp1, tp2, slDistPct: (slDist / currentPrice) * 100,
+        activeEval: evalsByTf[activeTf] || evalsByTf["5m"]
+      };
+    }
+
+    function render40IndicatorsGrid(evalObj) {
+      const grid = document.getElementById("indicators40Grid");
+      if (!grid || !evalObj || !Array.isArray(evalObj.votes)) return;
+      document.getElementById("indSummaryTag").textContent = `${evalObj.buyCount + evalObj.sellCount}/40`;
+      document.getElementById("indVoteSplit").textContent = `${evalObj.buyCount} BUY / ${evalObj.sellCount} SELL`;
+      grid.innerHTML = evalObj.votes.map(v => {
+        const cls = v.dir === "BUY" ? "sig-buy" : (v.dir === "SELL" ? "sig-sell" : "sig-none");
+        return `<div class="ind-item">
+          <div style="min-width:0">
+            <div class="ind-name">${v.id}. ${v.name}</div>
+            <div class="ind-cat">${v.cat}</div>
+          </div>
+          <span class="ind-pill ${cls}">${v.dir}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function applyThresholdToScan(scan) {
+      const passed = scan.agreement >= state.threshold;
+      const badge = document.getElementById("sigBadge");
+      if (passed) {
+        badge.textContent = `${scan.biasSide} • ${scan.agreement}%`;
+        badge.className = "sig-badge " + (scan.biasSide === "BUY" ? "sig-buy" : "sig-sell");
+      } else {
+        badge.textContent = `NO SIGNAL • ${scan.agreement}%`;
+        badge.className = "sig-badge sig-none";
+      }
+
+      document.getElementById("sigSymbol").textContent = scan.symbol.replace("USDT", "/USDT");
+      document.getElementById("sigPrice").textContent = fmtPrice(scan.price);
+      document.getElementById("sigSubtitle").textContent = passed
+        ? `Threshold met (${scan.agreement}% >= ${state.threshold}%) • 40 inds across 8 TFs`
+        : `Below ${state.threshold}% threshold — levels shown for ${scan.biasSide} bias`;
+
+      const votesCount = scan.biasSide === "BUY" ? scan.buyVotes : scan.sellVotes;
+      document.getElementById("biasLabel").textContent = `Dominant Bias: ${scan.biasSide} (${votesCount}/8 TFs)`;
+      document.getElementById("thrReqLabel").textContent = `${scan.agreement}% / ${state.threshold}% Req`;
+
+      const fill = document.getElementById("biasFill");
+      fill.style.width = `${scan.agreement}%`;
+      fill.style.background = !passed ? "var(--warn)" : (scan.biasSide === "BUY" ? "var(--buy)" : "var(--sell)");
+
+      document.getElementById("lvlEntry").textContent = fmtPrice(scan.entry);
+      document.getElementById("lvlSl").textContent = fmtPrice(scan.sl);
+      document.getElementById("lvlTp1").textContent = fmtPrice(scan.tp1);
+      document.getElementById("lvlTp2").textContent = fmtPrice(scan.tp2);
+      document.getElementById("slDistPill").textContent = `SL Dist: ${scan.slDistPct.toFixed(2)}%`;
+
+      render40IndicatorsGrid(scan.activeEval);
+      recalcPosition(scan);
+    }
+
+    function renderLockedTradeOnScanner(trade) {
+      renderSavedLockBanner();
+      const badge = document.getElementById("sigBadge");
+      badge.textContent = `SAVED ${trade.side} • ${trade.agreement}%`;
+      badge.className = "sig-badge " + (trade.side === "BUY" ? "sig-buy" : "sig-sell");
+
+      const displayPrice = trade.lastPrice || trade.entry;
+      document.getElementById("sigSymbol").textContent = trade.symbol.replace("USDT", "/USDT");
+      document.getElementById("sigPrice").textContent = fmtPrice(displayPrice);
+      document.getElementById("sigSubtitle").textContent =
+        `Locked at Entry ${fmtPrice(trade.entry)} • Live price: ${fmtPrice(displayPrice)}`;
+
+      document.getElementById("biasLabel").textContent = `Saved Bias: ${trade.side} (Locked)`;
+      document.getElementById("thrReqLabel").textContent = `${trade.agreement}% / ${trade.threshold || state.threshold}% Req`;
+      const fill = document.getElementById("biasFill");
+      fill.style.width = `${trade.agreement}%`;
+      fill.style.background = trade.side === "BUY" ? "var(--buy)" : "var(--sell)";
+
+      document.getElementById("lvlEntry").textContent = fmtPrice(trade.entry);
+      document.getElementById("lvlSl").textContent = fmtPrice(trade.sl);
+      document.getElementById("lvlTp1").textContent = fmtPrice(trade.tp1);
+      document.getElementById("lvlTp2").textContent = fmtPrice(trade.tp2);
+
+      const slDistPct = (Math.abs(trade.entry - trade.sl) / Math.max(1e-9, trade.entry)) * 100;
+      document.getElementById("slDistPill").textContent = `SL Dist: ${slDistPct.toFixed(2)}%`;
+
+      recalcPosition({
+        symbol: trade.symbol, side: trade.side, entry: trade.entry,
+        sl: trade.sl, tp1: trade.tp1, tp2: trade.tp2, slDistPct
+      });
+
+      fetchKlines(trade.symbol, state.activeTf, 90).then(klines => {
+        state.klinesByTf[state.activeTf] = klines;
+        render40IndicatorsGrid(evaluate40Indicators(klines));
+        drawChart(klines, {
+          entry: trade.entry, sl: trade.sl, tp1: trade.tp1, tp2: trade.tp2,
+          liq: state.currentLiqPrice, savedAt: trade.savedAt, forwardOnly: true
+        });
+      });
+    }
+
+    async function runScan(forceFresh = false) {
+      const raw = (document.getElementById("symbolInput").value || state.currentSymbol || "SOLUSDT")
+        .trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const sym = raw.endsWith("USDT") ? raw : (raw + "USDT");
+      state.currentSymbol = sym;
+      document.getElementById("symbolInput").value = sym;
+      renderQuickCoins();
+
+      if (!forceFresh && getLockedTrade()) {
+        renderLockedTradeOnScanner(getLockedTrade());
+        return;
+      }
+
+      state.activeSavedViewId = null;
+      renderSavedLockBanner();
+
+      const scan = await analyzeSymbol(sym, state.activeTf);
+      state.lastScan = scan;
+      applyThresholdToScan(scan);
+
+      const klines = await fetchKlines(sym, state.activeTf, 90);
+      state.klinesByTf[state.activeTf] = klines;
+      drawChart(klines, {
+        entry: scan.entry, sl: scan.sl, tp1: scan.tp1, tp2: scan.tp2,
+        liq: state.currentLiqPrice, savedAt: null, forwardOnly: false
+      });
+    }
+
+    function estimateLiqPrice(side, entry, lev) {
+      if (!entry || !lev || lev <= 1) return null;
+      const buffer = 0.004; // ~0.4% maintenance margin/fee buffer
+      if (side === "BUY") return Math.max(0, entry * (1 - (1 / lev) + buffer));
+      return entry * (1 + (1 / lev) - buffer);
+    }
+
+    function recalcPosition(overrideScan = null) {
+      const src = overrideScan || getLockedTrade() || state.lastScan;
+      if (!src) return;
+      const bal = Math.max(1, parseFloat(document.getElementById("accBalanceInp").value) || 100);
+      const riskPct = Math.max(0.1, parseFloat(document.getElementById("riskPctInp").value) || 2);
+      const maxRiskUsd = bal * (riskPct / 100);
+
+      const slDistRatio = Math.max(0.001, Math.abs(src.entry - src.sl) / Math.max(1e-9, src.entry));
+      const posUsd = maxRiskUsd / slDistRatio;
+      const safeLev = Math.max(1, Math.min(125, Math.floor(1 / (slDistRatio * 1.15))));
+
+      const rawLevInp = parseFloat(document.getElementById("userLevInp")?.value);
+      const activeLev = (!isNaN(rawLevInp) && rawLevInp >= 1) ? Math.min(125, rawLevInp) : safeLev;
+
+      const marginReq = posUsd / activeLev;
+      const tp1DistRatio = Math.abs(src.tp1 - src.entry) / Math.max(1e-9, src.entry);
+      const tp2DistRatio = Math.abs(src.tp2 - src.entry) / Math.max(1e-9, src.entry);
+      const tp1Profit = posUsd * tp1DistRatio;
+      const tp2Profit = posUsd * tp2DistRatio;
+
+      const side = src.side || src.biasSide || "BUY";
+      const liqPrice = estimateLiqPrice(side, src.entry, activeLev);
+      state.currentLiqPrice = liqPrice;
+
+      const liqEl = document.getElementById("calcLiqPrice");
+      const liqSubEl = document.getElementById("calcLiqSub");
+      if (liqEl) {
+        if (liqPrice !== null) {
+          liqEl.textContent = fmtPrice(liqPrice);
+          const unsafe = side === "BUY" ? (liqPrice >= src.sl) : (liqPrice <= src.sl);
+          liqEl.className = "mini-v " + (unsafe ? "red" : "rose");
+          if (liqSubEl) liqSubEl.textContent = unsafe ? `⚠ Before SL (${activeLev}x)` : `Safe @ ${activeLev}x`;
+        } else {
+          liqEl.textContent = "--";
+          liqEl.className = "mini-v rose";
+          if (liqSubEl) liqSubEl.textContent = "1x (No Liq)";
+        }
+      }
+
+      const coinName = (src.symbol || state.currentSymbol).replace("USDT", "");
+      const coinQty = posUsd / Math.max(1e-9, src.entry);
+
+      document.getElementById("calcSafeLev").textContent = `${safeLev}x`;
+      document.getElementById("calcPosUsd").textContent = `$${posUsd.toFixed(2)}`;
+      document.getElementById("calcPosCoin").textContent = `${coinQty.toFixed(coinQty >= 100 ? 1 : 2)} ${coinName}`;
+      document.getElementById("calcMargin").textContent = `$${marginReq.toFixed(2)}`;
+      document.getElementById("calcMarginSub").textContent = `Isolated @ ${activeLev}x`;
+      document.getElementById("calcMaxRisk").textContent = `-$${maxRiskUsd.toFixed(2)}`;
+      document.getElementById("calcTp1Profit").textContent = `+$${tp1Profit.toFixed(2)}`;
+      document.getElementById("calcTp2Profit").textContent = `+$${tp2Profit.toFixed(2)}`;
+
+      redrawActiveChartFromCache();
+    }
+
+    function redrawActiveChartFromCache() {
+      const klines = state.klinesByTf[state.activeTf];
+      if (!klines || !klines.length) return;
+      const locked = getLockedTrade();
+      if (locked) {
+        drawChart(klines, {
+          entry: locked.entry, sl: locked.sl, tp1: locked.tp1, tp2: locked.tp2,
+          liq: state.currentLiqPrice, savedAt: locked.savedAt, forwardOnly: true
+        });
+      } else if (state.lastScan) {
+        drawChart(klines, {
+          entry: state.lastScan.entry, sl: state.lastScan.sl, tp1: state.lastScan.tp1, tp2: state.lastScan.tp2,
+          liq: state.currentLiqPrice, savedAt: null, forwardOnly: false
+        });
+      }
+    }
+
+    function drawChart(klines, opts = {}) {
+      const canvas = document.getElementById("priceCanvas");
+      const container = document.getElementById("chartContainer");
+      if (!canvas || !container || !klines || !klines.length) return;
+
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const cssW = Math.max(280, Math.floor(rect.width));
+      const cssH = 240;
+
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#080c16";
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const padL = 8, padR = 54, padT = 16, padB = 18;
+      const plotW = Math.max(40, cssW - padL - padR);
+      const plotH = Math.max(40, cssH - padT - padB);
+
+      let minP = Infinity, maxP = -Infinity;
+      klines.forEach(k => {
+        if (k.low < minP) minP = k.low;
+        if (k.high > maxP) maxP = k.high;
+      });
+      [opts.entry, opts.sl, opts.tp1, opts.tp2, opts.liq].forEach(v => {
+        if (typeof v === "number" && !isNaN(v) && v > 0) {
+          if (v < minP) minP = v;
+          if (v > maxP) maxP = v;
+        }
+      });
+
+      const span = Math.max(1e-9, maxP - minP);
+      minP -= span * 0.08;
+      maxP += span * 0.08;
+
+      const yForPrice = p => padT + ((maxP - p) / (maxP - minP)) * plotH;
+      const stepX = plotW / klines.length;
+      const candleW = Math.max(2, Math.min(8, stepX * 0.62));
+
+      let startIdx = 0;
+      if (opts.forwardOnly && opts.savedAt) {
+        const idx = klines.findIndex(k => k.openTime >= opts.savedAt);
+        startIdx = idx >= 0 ? idx : Math.max(0, klines.length - 1);
+      }
+      const startX = padL + startIdx * stepX;
+      const endX = padL + plotW;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g++) {
+        const gy = padT + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(endX, gy);
+        ctx.stroke();
+      }
+
+      klines.forEach((k, i) => {
+        const cx = padL + i * stepX + stepX / 2;
+        const yOpen = yForPrice(k.open), yClose = yForPrice(k.close);
+        const yHigh = yForPrice(k.high), yLow = yForPrice(k.low);
+        const color = k.close >= k.open ? "#10b981" : "#ef4444";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, yHigh);
+        ctx.lineTo(cx, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - candleW / 2, Math.min(yOpen, yClose), candleW, Math.max(1.5, Math.abs(yClose - yOpen)));
+      });
+
+      if (opts.forwardOnly && opts.savedAt) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.8)";
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(startX, padT);
+        ctx.lineTo(startX, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText("SAVED", Math.min(endX - 38, Math.max(padL + 2, startX + 3)), padT + 9);
+        ctx.restore();
+      }
+
+      function drawLevelLine(price, label, color, dashed = false) {
+        if (typeof price !== "number" || isNaN(price) || price <= 0) return;
+        const y = yForPrice(price);
+        if (y < padT - 4 || y > padT + plotH + 4) return;
+        const x1 = opts.forwardOnly ? startX : padL;
+        const x2 = endX;
+        if (x2 <= x1) return;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = color;
+        ctx.fillRect(padL + plotW + 3, y - 8, 48, 16);
+        ctx.fillStyle = "#070a12";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText(label, padL + plotW + 6, y + 3);
+        ctx.restore();
+      }
+
+      drawLevelLine(opts.liq, "LIQ", "#fb7185", true);
+      drawLevelLine(opts.sl, "SL", "#f87171", true);
+      drawLevelLine(opts.entry, "ENT", "#fbbf24", false);
+      drawLevelLine(opts.tp1, "TP1", "#34d399", true);
+      drawLevelLine(opts.tp2, "TP2", "#10b981", true);
+    }
+
+    function saveCurrentSignal() {
+      const scan = state.lastScan;
+      if (!scan) return;
+      state.activeSavedViewId = null;
+      renderSavedLockBanner();
+
+      const trade = {
+        id: "tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        symbol: scan.symbol, side: scan.biasSide, agreement: scan.agreement,
+        threshold: state.threshold, savedAt: Date.now(), entry: scan.entry,
+        sl: scan.sl, tp1: scan.tp1, tp2: scan.tp2, lastPrice: scan.price,
+        pnlPct: 0, status: "ACTIVE", slHitAt: null, postSlTp: null, lastCheckedAt: Date.now()
+      };
+      state.savedTrades.unshift(trade);
+      persistSavedTrades();
+      showToast(`Saved ${trade.symbol} (${trade.side} ${trade.agreement}%)`);
+    }
+
+    function computeRawPnlPct(trade, currentPrice) {
+      if (!trade.entry || !currentPrice) return 0;
+      return trade.side === "BUY"
+        ? ((currentPrice - trade.entry) / trade.entry) * 100
+        : ((trade.entry - currentPrice) / trade.entry) * 100;
+    }
+
+    async function verifySavedTrades(notify = false) {
+      if (!state.savedTrades.length) { renderSavedTrades(); return; }
+      const uniqueSyms = [...new Set(state.savedTrades.map(t => t.symbol))];
+      const klinesMap = {};
+      await Promise.all(uniqueSyms.map(async sym => { klinesMap[sym] = await fetchKlines(sym, "1m", 60); }));
+
+      state.savedTrades.forEach(t => {
+        const kl = klinesMap[t.symbol] || [];
+        const latestPrice = kl.length ? kl[kl.length - 1].close : (t.lastPrice || t.entry);
+        t.lastPrice = latestPrice;
+        t.pnlPct = computeRawPnlPct(t, latestPrice);
+        t.lastCheckedAt = Date.now();
+
+        const postCandles = kl.filter(c => c.openTime >= (t.savedAt - 60000));
+        const candlesToCheck = postCandles.length ? postCandles : kl.slice(-10);
+
+        if (t.status === "ACTIVE") {
+          for (const c of candlesToCheck) {
+            if (t.side === "BUY") {
+              if (c.low <= t.sl) { t.status = "LOSS"; t.slHitAt = c.openTime; break; }
+              if (c.high >= t.tp1) { t.status = "PROFIT"; break; }
+            } else {
+              if (c.high >= t.sl) { t.status = "LOSS"; t.slHitAt = c.openTime; break; }
+              if (c.low <= t.tp1) { t.status = "PROFIT"; break; }
+            }
+          }
+        }
+        if (t.status === "LOSS") {
+          const afterSlCandles = t.slHitAt ? kl.filter(c => c.openTime >= t.slHitAt) : candlesToCheck;
+          for (const c of afterSlCandles) {
+            if (t.side === "BUY") {
+              if (c.high >= t.tp2) { t.postSlTp = "TP2"; break; }
+              if (c.high >= t.tp1 && !t.postSlTp) { t.postSlTp = "TP1"; }
+            } else {
+              if (c.low <= t.tp2) { t.postSlTp = "TP2"; break; }
+              if (c.low <= t.tp1 && !t.postSlTp) { t.postSlTp = "TP1"; }
+            }
+          }
+        }
+      });
+
+      persistSavedTrades();
+      renderSavedTrades();
+      if (getLockedTrade()) renderLockedTradeOnScanner(getLockedTrade());
+      if (notify) showToast("Checked live prices & Post-SL TP path");
+    }
+
+    function simulatePriceMove() {
+      if (!state.savedTrades.length) { showToast("No saved trades to simulate"); return; }
+      state.savedTrades.forEach(t => {
+        const dir = (Math.random() > 0.45 ? 1 : -1) * (t.side === "BUY" ? 1 : -1);
+        t.lastPrice = Math.max(0.00001, (t.lastPrice || t.entry) * (1 + dir * (0.004 + Math.random() * 0.012)));
+        t.pnlPct = computeRawPnlPct(t, t.lastPrice);
+        if (t.status === "ACTIVE") {
+          if ((t.side === "BUY" && t.lastPrice <= t.sl) || (t.side === "SELL" && t.lastPrice >= t.sl)) {
+            t.status = "LOSS"; t.slHitAt = Date.now();
+          } else if ((t.side === "BUY" && t.lastPrice >= t.tp1) || (t.side === "SELL" && t.lastPrice <= t.tp1)) {
+            t.status = "PROFIT";
+          }
+        } else if (t.status === "LOSS") {
+          if ((t.side === "BUY" && t.lastPrice >= t.tp2) || (t.side === "SELL" && t.lastPrice <= t.tp2)) t.postSlTp = "TP2";
+          else if ((t.side === "BUY" && t.lastPrice >= t.tp1) || (t.side === "SELL" && t.lastPrice <= t.tp1)) {
+            if (!t.postSlTp) t.postSlTp = "TP1";
+          }
+        }
+      });
+      persistSavedTrades();
+      renderSavedTrades();
+      showToast("Simulated price move on saved trades");
+    }
+
+    function setSavedFilter(flt) {
+      state.savedFilter = flt;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.flt === flt));
+      renderSavedTrades();
+    }
+
+    function inspectSavedTrade(id) {
+      const trade = state.savedTrades.find(t => t.id === id);
+      if (!trade) return;
+      state.activeSavedViewId = trade.id;
+      state.currentSymbol = trade.symbol;
+      document.getElementById("symbolInput").value = trade.symbol;
+      renderQuickCoins();
+      switchTab("scanner");
+      renderLockedTradeOnScanner(trade);
+      showToast(`Locked ${trade.symbol} saved levels on chart`);
+    }
+
+    function deleteSavedTrade(id) {
+      if (state.activeSavedViewId === id) {
+        state.activeSavedViewId = null;
+        renderSavedLockBanner();
+      }
+      state.savedTrades = state.savedTrades.filter(t => t.id !== id);
+      persistSavedTrades();
+      renderSavedTrades();
+      showToast("Deleted saved trade");
+    }
+
+    function clearAllSaved() {
+      state.savedTrades = [];
+      state.activeSavedViewId = null;
+      persistSavedTrades();
+      renderSavedLockBanner();
+      renderSavedTrades();
+      if (state.lastScan) { applyThresholdToScan(state.lastScan); redrawActiveChartFromCache(); }
+      showToast("Cleared all saved trades & reset view");
+    }
+
+    function updateSavedBadge() {
+      document.getElementById("savedCountBadge").textContent = String(state.savedTrades.length);
+    }
+
+    function renderSavedTrades() {
+      updateSavedBadge();
+      const total = state.savedTrades.length;
+      const profits = state.savedTrades.filter(t => t.status === "PROFIT").length;
+      const losses = state.savedTrades.filter(t => t.status === "LOSS").length;
+      const actives = state.savedTrades.filter(t => t.status === "ACTIVE").length;
+      const postSlTpCount = state.savedTrades.filter(t => t.status === "LOSS" && t.postSlTp).length;
+      const closed = profits + losses;
+      const winRate = closed > 0 ? Math.round((profits / closed) * 100) : 0;
+
+      document.getElementById("stTotal").textContent = String(total);
+      document.getElementById("stWinRate").textContent = `${winRate}%`;
+      document.getElementById("stActive").textContent = String(actives);
+      document.getElementById("stProfit").textContent = String(profits);
+      document.getElementById("stLoss").textContent = String(losses);
+      document.getElementById("stPostSlTp").textContent = String(postSlTpCount);
+
+      const list = state.savedTrades.filter(t => state.savedFilter === "ALL" || t.status === state.savedFilter);
+      const container = document.getElementById("savedListContainer");
+      if (!list.length) {
+        container.innerHTML = `<div class="card" style="text-align:center; padding:24px;">
+          <div style="font-weight:700; margin-bottom:4px;">No saved trades in "${state.savedFilter}"</div>
+          <div class="label-sm">Scan a pair in Signal Scanner and tap "Save Signal" to track it live.</div>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const stClass = t.status === "PROFIT" ? "st-profit" : (t.status === "LOSS" ? "st-loss" : "st-active");
+        const pillClass = t.status === "PROFIT" ? "st-p-pill" : (t.status === "LOSS" ? "st-l-pill" : "st-a-pill");
+        const statusText = t.status === "PROFIT" ? "PROFIT (TP1 HIT)" : (t.status === "LOSS" ? "LOSS (SL HIT)" : "ACTIVE");
+        const pnlVal = Number(t.pnlPct || 0);
+        const pnlStr = (pnlVal >= 0 ? "+" : "") + pnlVal.toFixed(2) + "% PnL";
+        const pnlColor = pnlVal >= 0 ? "green" : "red";
+        const sideBadgeClass = t.side === "BUY" ? "sig-buy" : "sig-sell";
+
+        let postSlHtml = "";
+        if (t.status === "LOSS") {
+          const hitClass = t.postSlTp ? "hit" : "";
+          const rightTxt = t.postSlTp === "TP2" ? "Reached TP2 ✓✓" : (t.postSlTp === "TP1" ? "Reached TP1 ✓" : "No TP yet");
+          postSlHtml = `<div class="post-sl-box ${hitClass}">
+            <div class="post-sl-title">🧭 Post-SL Price Path: Tracking TP1 / TP2...</div>
+            <div class="post-sl-val">${rightTxt}</div>
+          </div>`;
+        }
+
+        return `<div class="trade-card ${stClass}">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-weight:800; font-size:16px;">${t.symbol.replace("USDT", "/USDT")}</span>
+                <span class="sig-badge ${sideBadgeClass}" style="padding:3px 7px; font-size:10px;">${t.side}</span>
+                <span class="amber" style="font-weight:800; font-size:12px;">${t.agreement}%</span>
+              </div>
+              <div class="label-sm" style="margin-top:3px;">Saved ${fmtTimeShort(t.savedAt)} • Thr ≥ ${t.threshold || state.threshold}%</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="status-pill ${pillClass}">${statusText}</span>
+              <div class="${pnlColor}" style="font-weight:800; font-size:13px; margin-top:4px;">${pnlStr}</div>
+            </div>
+          </div>
+          ${postSlHtml}
+          <div class="trade-prices-bar">
+            <div><span class="label-sm">ENTRY</span> <span style="margin-left:4px;">${fmtPrice(t.entry)}</span></div>
+            <div><span class="label-sm">CURRENT</span> <span class="${pnlColor}" style="margin-left:4px;">${fmtPrice(t.lastPrice || t.entry)}</span></div>
+          </div>
+          <div class="trade-levels-3">
+            <div class="tl-box"><div class="lvl-k red">STOP LOSS</div><div class="lvl-v red" style="font-size:12px;">${fmtPrice(t.sl)}</div></div>
+            <div class="tl-box"><div class="lvl-k green">TP1 (1.5R)</div><div class="lvl-v green" style="font-size:12px;">${fmtPrice(t.tp1)}</div></div>
+            <div class="tl-box"><div class="lvl-k green">TP2 (2.5R)</div><div class="lvl-v green" style="font-size:12px;">${fmtPrice(t.tp2)}</div></div>
+          </div>
+          <div class="trade-actions">
+            <button class="btn-secondary" onclick="inspectSavedTrade('${t.id}')">📈 Inspect on Chart</button>
+            <button class="btn-danger" onclick="deleteSavedTrade('${t.id}')">🗑 Delete</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function scanAllWatchlist() {
+      showToast(`Scanning ${state.watchlist.length} pairs...`);
+      const results = await Promise.all(state.watchlist.map(sym => analyzeSymbol(sym, state.activeTf)));
+      state.alerts = results.filter(r => r.agreement >= state.threshold).sort((a, b) => b.agreement - a.agreement);
+      state.alertsUpdatedStr = "Updated " + fmtNowClock();
+      updateAlertCounters();
+      renderAlertsModal();
+      showToast(`${state.alerts.length} signals >= ${state.threshold}%`);
+    }
+
+    function updateAlertCounters() {
+      const c = String(state.alerts.length);
+      document.getElementById("topAlertCount").textContent = c;
+      document.getElementById("modalAlertCount").textContent = c;
+      if (state.alertsUpdatedStr) document.getElementById("alertsUpdatedAt").textContent = state.alertsUpdatedStr;
+    }
+
+    function openAlertsModal() {
+      document.getElementById("alertsModal").classList.add("open");
+      if (!state.alerts.length) rescanAlertsModal();
+      else renderAlertsModal();
+    }
+
+    function closeAlertsModal() { document.getElementById("alertsModal").classList.remove("open"); }
+
+    async function rescanAlertsModal() {
+      const btn = document.getElementById("modalRescanBtn");
+      if (btn) btn.textContent = "↻ Scanning...";
+      await scanAllWatchlist();
+      if (btn) btn.textContent = "↻ Rescan";
+    }
+
+    function renderAlertsModal() {
+      updateAlertCounters();
+      const wrap = document.getElementById("alertsListContainer");
+      if (!state.alerts.length) {
+        wrap.innerHTML = `<div class="alert-item"><div class="label-sm">No signals currently at or above ${state.threshold}% threshold. Tap Rescan to check again.</div></div>`;
+        return;
+      }
+      wrap.innerHTML = state.alerts.map(a => {
+        const cls = a.biasSide === "BUY" ? "sig-buy" : "sig-sell";
+        return `<div class="alert-item">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-weight:800; font-size:14px;">${a.symbol.replace("USDT", "/USDT")}</span>
+              <span class="sig-badge ${cls}" style="padding:2px 7px; font-size:10px;">${a.biasSide}</span>
+              <span class="amber" style="font-weight:800; font-size:12px;">${a.agreement}%</span>
+            </div>
+            <div class="label-sm" style="margin-top:2px;">Entry ${fmtPrice(a.entry)} • TP1 ${fmtPrice(a.tp1)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secondary" style="padding:6px 9px; font-size:11px;" onclick="loadAlertToChart('${a.symbol}')">Load</button>
+            <button class="btn-primary" style="padding:6px 9px; font-size:11px;" onclick="saveAlertDirect('${a.symbol}')">Save</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function loadAlertToChart(sym) { closeAlertsModal(); selectQuickCoin(sym); }
+
+    function saveAlertDirect(sym) {
+      const item = state.alerts.find(a => a.symbol === sym);
+      if (!item) return;
+      state.lastScan = item;
+      saveCurrentSignal();
+    }
+
+    function openSettingsModal() {
+      document.getElementById("atrSlMultInp").value = state.atrSlMult;
+      document.getElementById("watchlistInp").value = state.watchlist.join(", ");
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+
+    function resetDefaults() {
+      state.atrSlMult = 1.4;
+      state.watchlist = [...DEFAULT_WATCHLIST];
+      document.getElementById("atrSlMultInp").value = 1.4;
+      document.getElementById("watchlistInp").value = state.watchlist.join(", ");
+    }
+
+    function saveSettings() {
+      const mult = parseFloat(document.getElementById("atrSlMultInp").value);
+      if (!isNaN(mult) && mult >= 0.4 && mult <= 6) state.atrSlMult = mult;
+      const rawList = (document.getElementById("watchlistInp").value || "")
+        .split(/[\s,]+/)
+        .map(s => s.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""))
+        .filter(Boolean)
+        .map(s => s.endsWith("USDT") ? s : s + "USDT");
+      if (rawList.length) state.watchlist = [...new Set(rawList)].slice(0, 25);
+      saveConfig();
+      renderQuickCoins();
+      closeSettingsModal();
+      runScan(true);
+      showToast("Updated settings & watchlist");
+    }
+
+    window.addEventListener("resize", () => { redrawActiveChartFromCache(); });
+
+    window.onload = function () {
+      loadState();
+      updateWatchlistCounters();
+      document.getElementById("thrSlider").value = state.threshold;
+      document.getElementById("thrDisplay").textContent = state.threshold + "%";
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.thr) === state.threshold);
+      });
+      renderQuickCoins();
+      renderTfButtons();
+      updateSavedBadge();
+      runScan(true);
+      scanAllWatchlist();
+    };
+  </script>
+</body>
+</html>
